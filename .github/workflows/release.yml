@@ -1,0 +1,75 @@
+name: Validate and release Luminari
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: php -l public/api/enquiry.php
+      - run: bash tests/enquiry-api.sh
+      - run: npm run build
+      - run: npm exec --yes --package=@lhci/cli@0.15.1 -- lhci autorun --config=ops/lighthouserc.cjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+      - name: Keep audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-evidence
+          path: |
+            audit-results/
+            .lighthouseci/*.json
+            .lighthouseci/*.html
+          include-hidden-files: true
+          if-no-files-found: warn
+      - run: tar -czf release.tgz -C dist .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luminari-release
+          path: release.tgz
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: production
+      url: https://www.luminarimarketing.com
+    concurrency:
+      group: luminari-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: luminari-release
+      - name: Activate tested release and smoke-test production
+        run: bash ops/deploy.sh
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}

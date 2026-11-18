@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.render/
+.env*
+!.env.example
+audit-results/
+.lighthouseci/
