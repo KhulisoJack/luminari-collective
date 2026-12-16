@@ -56,6 +56,20 @@ export default function Enquiry() {
     ...register(key), id: 'enquiry-' + key, 'aria-invalid': Boolean(errors[key]),
     'aria-describedby': errors[key] ? 'error-' + key : undefined,
   })
+  if (import.meta.env.VITE_CONTACT_MODE === 'email') {
+    const title = Object.hasOwn(serviceOptions, requested) ? serviceOptions[requested] : 'Project enquiry'
+    const address = 'dlamini.sibahle@luminaricollective.com'
+    const body = 'Hi Sibahle,\r\n\r\nOur goal is …\r\nOur audience is …\r\nOur preferred launch date is …\r\n\r\nBest regards,\r\n'
+    const link = 'mailto:' + address + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
+    return <section className="lc-enquiry" aria-labelledby="brief-title">
+      <h2 id="brief-title">Share your brief</h2>
+      <p>Tell us who you want to reach, what you’d like to achieve and when you’d like to launch.</p>
+      <p><a className="button" href={link}>Draft an email to Sibahle ↗</a></p>
+      <p>This opens a draft in your email app. Review it and press Send there.</p>
+      <p>Prefer webmail? Write to <a href={'mailto:' + address}>{address}</a>.</p>
+      <Link to="/privacy">How we use your information</Link>
+    </section>
+  }
   return <div className="lc-enquiry">
     <div role="status" aria-live="polite">
       {send.isSuccess && <div className="lc-enquiry-receipt"><h2>Thank you for your brief.</h2>
@@ -79,7 +93,7 @@ export default function Enquiry() {
       {send.isError && <p role="alert" className="lc-field-error">{axios.isAxiosError(send.error) && send.error.response?.status === 429
         ? 'The enquiry limit has been reached. Please try again in an hour or email Sibahle directly.'
         : 'We couldn’t confirm delivery. Your brief is still here. Please email Sibahle directly if you need assistance.'}
-        {' '}<a href="mailto:sibahle@luminarimarketing.com">sibahle@luminarimarketing.com</a></p>}
+        {' '}<a href="mailto:dlamini.sibahle@luminaricollective.com">dlamini.sibahle@luminaricollective.com</a></p>}
       <button type="submit" disabled={send.isPending}>{send.isPending ? 'Sending your brief…' : 'Send project brief'} <span aria-hidden="true">↗</span></button>
     </form>}
   </div>
