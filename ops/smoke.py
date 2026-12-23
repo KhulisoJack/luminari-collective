@@ -49,10 +49,6 @@ class Page(HTMLParser):
 
 def main():
     alternates = (
-        'http://www.luminarimarketing.com/services',
-        'https://www.luminarimarketing.com/services',
-        'http://luminarimarketing.com/services',
-        'https://luminarimarketing.com/services',
         'http://www.luminaricollective.com/services',
         'https://www.luminaricollective.com/services',
         'http://luminaricollective.com/services',

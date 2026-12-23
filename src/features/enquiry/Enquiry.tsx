@@ -5,6 +5,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { z } from 'zod'
 import { services } from '../content/data'
 
+const recipients = ['dlamini.sibahle@luminaricollective.com', 'mndebele.nondumiso@luminaricollective.com']
+
 const serviceOptions: Record<string, string> = Object.fromEntries([
   ...services.map(service => [service.slug, service.title]),
   ['open-brief', 'An open brief / multiple services'],
@@ -41,13 +43,14 @@ async function submitBrief(data: Brief) {
 export default function Enquiry() {
   const [params] = useSearchParams()
   const requested = params.get('service') || ''
-  const { register, handleSubmit, formState: { errors } } = useForm<Brief>({
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<Brief>({
     resolver: validate,
     defaultValues: {
       name: '', email: '', organisation: '', message: '', consent: false, website: '',
       service: Object.hasOwn(serviceOptions, requested) ? requested : '',
     },
   })
+  const values = watch()
   const send = useMutation({ mutationFn: submitBrief, retry: false })
   const hint = (key: keyof Brief) => errors[key]
     ? <span className="lc-field-error" id={'error-' + key}>{errors[key]?.message}</span>
@@ -56,17 +59,20 @@ export default function Enquiry() {
     ...register(key), id: 'enquiry-' + key, 'aria-invalid': Boolean(errors[key]),
     'aria-describedby': errors[key] ? 'error-' + key : undefined,
   })
+  const emailDraft = () => {
+    const body = `Name: ${values.name}\r\nEmail: ${values.email}\r\nOrganisation: ${values.organisation}\r\nArea of interest: ${serviceOptions[values.service] || values.service}\r\n\r\n${values.message}`
+    return 'mailto:' + recipients.join(',') + '?subject=' + encodeURIComponent('Project enquiry') + '&body=' + encodeURIComponent(body)
+  }
   if (import.meta.env.VITE_CONTACT_MODE === 'email') {
     const title = Object.hasOwn(serviceOptions, requested) ? serviceOptions[requested] : 'Project enquiry'
-    const address = 'dlamini.sibahle@luminaricollective.com'
-    const body = 'Hi Sibahle,\r\n\r\nOur goal is …\r\nOur audience is …\r\nOur preferred launch date is …\r\n\r\nBest regards,\r\n'
-    const link = 'mailto:' + address + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
+    const body = 'Hi Sibahle and Nondumiso,\r\n\r\nOur goal is …\r\nOur audience is …\r\nOur preferred launch date is …\r\n\r\nBest regards,\r\n'
+    const link = 'mailto:' + recipients.join(',') + '?subject=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body)
     return <section className="lc-enquiry" aria-labelledby="brief-title">
       <h2 id="brief-title">Share your brief</h2>
       <p>Tell us who you want to reach, what you’d like to achieve and when you’d like to launch.</p>
-      <p><a className="button" href={link}>Draft an email to Sibahle ↗</a></p>
+      <p><a className="button" href={link}>Draft an email to Sibahle and Nondumiso ↗</a></p>
       <p>This opens a draft in your email app. Review it and press Send there.</p>
-      <p>Prefer webmail? Write to <a href={'mailto:' + address}>{address}</a>.</p>
+      <p>Prefer webmail? Write to <a href={'mailto:' + recipients.join(',')}>{recipients.join(' and ')}</a>.</p>
       <Link to="/privacy">How we use your information</Link>
     </section>
   }
@@ -77,23 +83,23 @@ export default function Enquiry() {
       </div>}
     </div>
     {!send.isSuccess && <form noValidate onSubmit={handleSubmit(data => send.mutate(data))}>
-      <div className="lc-fields">
-        <label htmlFor="enquiry-name">Your name<input {...props('name')} autoComplete="name" required maxLength={100}/>{hint('name')}</label>
-        <label htmlFor="enquiry-email">Email address<input {...props('email')} type="email" autoComplete="email" required maxLength={254}/>{hint('email')}</label>
-        <label htmlFor="enquiry-organisation">Organisation (optional)<input {...props('organisation')} autoComplete="organization" maxLength={160}/>{hint('organisation')}</label>
-        <label htmlFor="enquiry-service">Area of interest<select {...props('service')} required><option value="">Select a service</option>
+      <div className="row g-3 lc-fields">
+        <label className="col-12 col-sm-6" htmlFor="enquiry-name">Your name<input className="form-control" {...props('name')} autoComplete="name" required maxLength={100}/>{hint('name')}</label>
+        <label className="col-12 col-sm-6" htmlFor="enquiry-email">Email address<input className="form-control" {...props('email')} type="email" autoComplete="email" required maxLength={254}/>{hint('email')}</label>
+        <label className="col-12 col-sm-6" htmlFor="enquiry-organisation">Organisation (optional)<input className="form-control" {...props('organisation')} autoComplete="organization" maxLength={160}/>{hint('organisation')}</label>
+        <label className="col-12 col-sm-6" htmlFor="enquiry-service">Area of interest<select className="form-select" {...props('service')} required><option value="">Select a service</option>
           {Object.entries(serviceOptions).map(([slug, label]) => <option key={slug} value={slug}>{label}</option>)}
         </select>{hint('service')}</label>
       </div>
-      <label htmlFor="enquiry-message">Your project brief<textarea {...props('message')} rows={5} required maxLength={4000} placeholder="What would you like to achieve?"/>{hint('message')}</label>
+      <label htmlFor="enquiry-message">Your project brief<textarea className="form-control" {...props('message')} rows={5} required maxLength={4000} placeholder="What would you like to achieve?"/>{hint('message')}</label>
       <div hidden aria-hidden="true"><label>Website<input {...register('website')} autoComplete="off" tabIndex={-1}/></label></div>
       <label className="lc-consent" htmlFor="enquiry-consent"><input {...props('consent')} type="checkbox" required/>
         <span>I agree to Luminari Collective contacting me about this enquiry. <Link to="/privacy">Privacy notice</Link></span>
       </label>{hint('consent')}
       {send.isError && <p role="alert" className="lc-field-error">{axios.isAxiosError(send.error) && send.error.response?.status === 429
-        ? 'The enquiry limit has been reached. Please try again in an hour or email Sibahle directly.'
-        : 'We couldn’t confirm delivery. Your brief is still here. Please email Sibahle directly if you need assistance.'}
-        {' '}<a href="mailto:dlamini.sibahle@luminaricollective.com">dlamini.sibahle@luminaricollective.com</a></p>}
+        ? 'The enquiry limit has been reached. Please try again in an hour or email our team directly.'
+        : 'We couldn’t confirm delivery. Your brief is still here. Please email our team directly if you need assistance.'}
+        {' '}<a href={emailDraft()}>Open your brief in an email draft</a> and send it from your email app.</p>}
       <button type="submit" disabled={send.isPending}>{send.isPending ? 'Sending your brief…' : 'Send project brief'} <span aria-hidden="true">↗</span></button>
     </form>}
   </div>
