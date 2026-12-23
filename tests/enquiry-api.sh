@@ -56,7 +56,7 @@ python3 - "$root/mail" <<'PY'
 from pathlib import Path
 import sys
 raw = Path(sys.argv[1]).read_text()
-assert raw.count('To: dlamini.sibahle@luminaricollective.com') == 5
+assert raw.count('To: dlamini.sibahle@luminaricollective.com, mndebele.nondumiso@luminaricollective.com') == 5
 assert raw.count('Reply-To: test@example.test') == 5
 PY
 echo 'Enquiry validation, local mail handoff and rate limit passed.'

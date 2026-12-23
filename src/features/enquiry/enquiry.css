@@ -4,7 +4,7 @@
 .lc-enquiry input:not([type=checkbox]), .lc-enquiry select, .lc-enquiry textarea { width:100%; min-width:0; min-height:46px; border:1px solid #858578; background:white; color:#24251b; border-radius:3px; padding:.75rem; font:400 1rem/1.5 system-ui,sans-serif; }
 .lc-enquiry textarea { resize:vertical; }
 .lc-enquiry :focus-visible { outline:3px solid #526319; outline-offset:3px; }
-.lc-enquiry .lc-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1.15rem; }
+.lc-enquiry .lc-fields { --bs-gutter-x:1.15rem; --bs-gutter-y:1.15rem; }
 .lc-enquiry .lc-consent { display:flex; align-items:flex-start; font-weight:400; gap:.75rem; }
 .lc-consent input { width:1.25rem; height:1.25rem; flex:none; margin-top:.1rem; accent-color:#57651f; }
 .lc-enquiry a { text-decoration:underline; overflow-wrap:anywhere; }

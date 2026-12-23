@@ -1,6 +1,6 @@
 # Project enquiries
 
-The form sends JSON to the same-origin PHP endpoint. Sibahle receives enquiries for commercial triage. Only the visitor's validated email is placed in Reply-To. The subject, recipient and sender cannot be set by the visitor. Project descriptions go in a plain-text email. The API logs transport results and infrastructure error categories. The frontend keeps failed enquiries in the open page so that visitors can retry or contact Sibahle directly. The success acknowledgement represents handoff to the configured mail transport.
+The form sends JSON to the same-origin PHP endpoint. Enquiries are addressed to Sibahle and Nondumiso. Only the visitor's validated email is placed in Reply-To. The subject, recipients and sender cannot be set by the visitor. Project descriptions go in a plain-text email. The API logs transport results and infrastructure error categories. The frontend keeps failed enquiries in the open page so that visitors can retry or open their brief in an email draft addressed to both recipients; the visitor must send that draft themselves. A static Vite preview cannot execute the PHP endpoint. The success acknowledgement represents handoff to the configured mail transport, not confirmation of inbox delivery.
 
 ## Runtime and configuration
 
@@ -16,4 +16,4 @@ The single-host limit is five valid submissions per peer and 120 site-wide per h
 
 ## Acceptance
 
-Run `bash tests/enquiry-api.sh` on Linux with PHP CLI 8.1+, curl and Python 3. The script uses a local mail sink to check validation, response codes, message handoff and throttling. It does not contact an external mail service. On the real host, verify the deny paths and use an authorised clearly labelled project enquiry to confirm receipt and Reply-To with Sibahle before announcing launch. The business owner should agree mailbox access, deletion procedures and a retention period.
+Run `bash tests/enquiry-api.sh` on Linux with PHP CLI 8.1+, curl and Python 3. The script uses a local mail sink to check validation, response codes, message handoff and throttling. It does not contact an external mail service. On the real host, verify the deny paths and use an authorised clearly labelled project enquiry to confirm receipt and Reply-To with both Sibahle and Nondumiso before announcing launch. The business owner should agree mailbox access, deletion procedures and a retention period.

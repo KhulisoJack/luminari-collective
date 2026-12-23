@@ -56,11 +56,32 @@ export const services = [
 ] as const
 
 export const audiences = [
-  { name: 'Start-ups & emerging businesses', need: 'Shape a first offer, establish a brand and prepare for launch.' },
-  { name: 'Small & medium enterprises', need: 'Find the next growth opportunity and build a focused marketing plan.' },
-  { name: 'Corporations & institutions', need: 'Connect departments, campaigns and communications around a shared objective.' },
-  { name: 'Public sector & development agencies', need: 'Make programmes clear and accessible to the communities they serve.' },
-  { name: 'Entrepreneurs & industry leaders', need: 'Articulate a point of view and build meaningful professional visibility.' },
+  { name: 'Start-ups and emerging businesses' },
+  { name: 'Small and medium-sized enterprises' },
+  { name: 'Established corporations and institutions' },
+  { name: 'Public sector organisations and development agencies' },
+  { name: 'Entrepreneurs, professionals and industry leaders' },
+] as const
+
+export const clientLogos = [
+  { name: 'Icebolethu Group', image: 'icebolethu-group' },
+  { name: "Tol'Thema", image: 'tol-thema' },
+  { name: 'KPRM Consulting', image: 'kprm-consulting' },
+  { name: 'The Penthouse', image: 'the-penthouse' },
+  { name: '5th Ave Fashion', image: '5th-ave-fashion' },
+  { name: 'ateq', image: 'ateq' },
+  { name: 'Style Connexion', image: 'style-connexion' },
+  { name: 'Anissa Qreatives', image: 'anissa-qreatives' },
+] as const
+
+export const industries = [
+  'Beauty & Personal Care',
+  'Education & Training',
+  'Fashion',
+  'Financial Services',
+  'Social Impact & Development',
+  'Technology',
+  'Tourism & Hospitality',
 ] as const
 
 export const faqs = [
