@@ -1,5 +1,5 @@
 import { services } from '../features/content/data'
-export const origin='https://www.luminarimarketing.com'
+export const origin='https://luminaricollective.com'
 export const pages:Record<string,[string,string]>={
  '/':['Strategy, Marketing & Creative Agency','Luminari Collective brings marketing, business advisory, design and experiences together for organisations in Johannesburg, Durban and beyond.'],
  '/about':['About the Collective','Meet Sibahle Dlamini and Nondumiso Mndebele, the commercial and creative leads at Luminari Collective.'],

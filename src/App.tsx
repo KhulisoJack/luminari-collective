@@ -11,7 +11,7 @@ class Boundary extends Component<{children:ReactNode},{failed:boolean}>{
  state={failed:false}
  static getDerivedStateFromError(){return {failed:true}}
  componentDidCatch(){console.error('Luminari page rendering failed');window.dispatchEvent(new Event('luminari:render-error'))}
- render(){return this.state.failed?<section className="wrap missing"><h1>Something went wrong.</h1><a href="/">Return home</a> or <a href="mailto:sibahle@luminarimarketing.com">email Sibahle</a>.</section>:this.props.children}
+ render(){return this.state.failed?<section className="wrap missing"><h1>Something went wrong.</h1><a href="/">Return home</a> or <a href="mailto:dlamini.sibahle@luminaricollective.com">email Sibahle</a>.</section>:this.props.children}
 }
 export function App(){
  const {pathname}=useLocation(); const previous=useRef(pathname)

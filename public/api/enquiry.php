@@ -132,7 +132,7 @@ takeQuota($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 $content = "Name: $name\nEmail: $email\nOrganisation: $company\nService: " . $services[$service] . "\n\n$message\n";
 $headers = ['From' => $sender, 'Reply-To' => $email, 'MIME-Version' => '1.0', 'Content-Type' => 'text/plain; charset=UTF-8', 'Content-Transfer-Encoding' => 'base64'];
 try {
-    $accepted = @mail('sibahle@luminarimarketing.com', 'Luminari website project enquiry', chunk_split(base64_encode($content)), $headers);
+    $accepted = @mail('dlamini.sibahle@luminaricollective.com', 'Luminari website project enquiry', chunk_split(base64_encode($content)), $headers);
 } catch (Throwable $e) {
     $accepted = false;
 }
