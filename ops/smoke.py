@@ -8,7 +8,7 @@ from urllib.parse import urljoin
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 from xml.etree import ElementTree
 
-ORIGIN = 'https://www.luminarimarketing.com'
+ORIGIN = 'https://luminaricollective.com'
 
 
 class Direct(HTTPRedirectHandler):
@@ -48,7 +48,16 @@ class Page(HTMLParser):
 
 
 def main():
-    for alternate in ('http://www.luminarimarketing.com/services', 'https://luminarimarketing.com/services'):
+    alternates = (
+        'http://www.luminarimarketing.com/services',
+        'https://www.luminarimarketing.com/services',
+        'http://luminarimarketing.com/services',
+        'https://luminarimarketing.com/services',
+        'http://www.luminaricollective.com/services',
+        'https://www.luminaricollective.com/services',
+        'http://luminaricollective.com/services',
+    )
+    for alternate in alternates:
         headers, _ = read(alternate, 308)
         require(headers.get('Location') == ORIGIN + '/services', f'Incorrect redirect from {alternate}')
     _, sitemap = read(ORIGIN + '/sitemap.xml')

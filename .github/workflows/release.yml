@@ -25,7 +25,7 @@ jobs:
       - run: npm test
       - run: php -l public/api/enquiry.php
       - run: bash tests/enquiry-api.sh
-      - run: npm run build:firebase
+      - run: npm run build
       - run: npm exec --yes --package=@lhci/cli@0.15.1 -- lhci autorun --config=ops/lighthouserc.cjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
@@ -49,40 +49,28 @@ jobs:
 
   deploy:
     needs: validate
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.FIREBASE_WIF_PROVIDER != ''
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_HOST != ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
-      id-token: write
     concurrency:
       group: luminari-production
       cancel-in-progress: false
     environment:
       name: production
-      url: https://luminari-collective.web.app
+      url: https://luminaricollective.com
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
       - uses: actions/download-artifact@v4
         with:
           name: luminari-release
-      - name: Unpack exactly the tested release
-        run: |
-          rm -rf dist
-          mkdir dist
-          tar -xzf release.tgz -C dist
-          test "$(cat dist/release.txt)" = "$GITHUB_SHA"
-          npm install --prefix "$RUNNER_TEMP/cli" firebase-tools@15.40.0
-      - uses: google-github-actions/auth@v3
-        with:
-          workload_identity_provider: ${{ vars.FIREBASE_WIF_PROVIDER }}
-          service_account: hosting-deploy@luminari-collective.iam.gserviceaccount.com
-      - name: Publish Hosting only
-        run: '"$RUNNER_TEMP/cli/node_modules/.bin/firebase" deploy --project luminari-collective --only hosting --non-interactive'
-      - name: Check published version, contact page, sitemap and PHP exclusion
-        run: bash ops/firebase-smoke.sh
+      - name: Deploy tested release to Afrihost and verify production
+        run: bash ops/deploy.sh
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+          DEPLOY_PORT: ${{ vars.DEPLOY_PORT || '22' }}
+          DEPLOY_USER: ${{ vars.DEPLOY_USER }}
+          DEPLOY_ROOT: ${{ vars.DEPLOY_ROOT }}
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Sitemap: https://www.luminarimarketing.com/sitemap.xml
+Sitemap: https://luminaricollective.com/sitemap.xml
